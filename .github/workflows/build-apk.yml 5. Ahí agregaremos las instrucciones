@@ -1,0 +1,43 @@
+
+name: Construir APK JARVIS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar herramientas
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extraer proyecto
+        run: |
+          mkdir proyecto
+          unzip JARVIS_Proyecto_Android.zip -d proyecto
+
+      - name: Construir APK
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compilar
+        run: cd proyecto && gradle assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-APK
+          path: proyecto/app/build/outputs/apk/debug/app-debug.apk
